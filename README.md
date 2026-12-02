@@ -1,8 +1,8 @@
 <div align="center">
 
-# F20 Smart Cockpit
+# F20 Smart Cockpit — BMW 1 Series (F20)
 
-**A study project that turns an old iPad Air 2 and a Raspberry Pi into a digital instrument cluster and voice AI copilot for a 2013 compact hatchback, with live OBD2 telemetry, a 3D vehicle view and a self-hosted LLM "brain".**
+**A study project that turns an old iPad Air 2 and a Raspberry Pi into a digital instrument cluster and voice AI copilot for a BMW 1 Series (F20, 116i 2013), with live OBD2 telemetry, a 3D vehicle view and a self-hosted LLM "brain".**
 
 [![CI](https://github.com/m4rkdevbr/f20-smart-cockpit/actions/workflows/ci.yml/badge.svg)](https://github.com/m4rkdevbr/f20-smart-cockpit/actions/workflows/ci.yml)
 ![React](https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=black)

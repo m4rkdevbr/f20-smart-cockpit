@@ -1,8 +1,8 @@
-# F20 Smart Cockpit
+# F20 Smart Cockpit — BMW Série 1 (F20)
 
 [English](README.md) · **Português**
 
-Projeto de estudo: um iPad Air 2 antigo e um Raspberry Pi viram painel digital e copiloto de IA por voz para um BMW 116i F20 2013, com telemetria OBD2 em tempo real, modelo 3D do carro e um "cérebro" com LLM auto-hospedado.
+Projeto de estudo: um iPad Air 2 antigo e um Raspberry Pi viram painel digital e copiloto de IA por voz para um BMW Série 1 (F20, 116i 2013), com telemetria OBD2 em tempo real, modelo 3D do carro e um "cérebro" com LLM auto-hospedado.
 
 > Projeto pessoal de estudo, sem vínculo com a BMW. Segurança: acima de 5 km/h o vídeo é coberto e só o áudio continua.
 
