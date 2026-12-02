@@ -1,0 +1,228 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ───────────── Tokens (cor da luz ambiente ajustável nas configurações) ───────────── */
+:root {
+  --amb: 0 140 255;      /* luz ambiente principal (RGB) */
+  --warm: 255 110 40;    /* lado do conta-giros */
+  --ink: #04060b;
+}
+
+html, body, #root { height: 100%; margin: 0; background: var(--ink); overflow: hidden; overscroll-behavior: none; }
+body { -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; -webkit-font-smoothing: antialiased; color: #e8eef8; }
+input, textarea { -webkit-user-select: text; user-select: text; }
+#root { padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+::-webkit-scrollbar { width: 0; height: 0; }
+
+/* ───────────── Fundo em camadas (estático = barato para a GPU do A8X) ───────────── */
+.app-bg {
+  background:
+    radial-gradient(900px 420px at 50% -18%, rgb(var(--amb) / .16), transparent 62%),
+    radial-gradient(520px 620px at -6% 55%, rgba(0, 110, 255, .16), transparent 62%),
+    radial-gradient(520px 620px at 106% 55%, rgb(var(--warm) / .13), transparent 62%),
+    linear-gradient(180deg, #070a12 0%, #04060b 55%, #020306 100%);
+}
+.app-bg::before {
+  content: ''; position: absolute; inset: 0; pointer-events: none; opacity: .35;
+  background-image:
+    linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px);
+  background-size: 48px 48px;
+  -webkit-mask-image: radial-gradient(ellipse at 50% 40%, #000 0%, transparent 70%);
+  mask-image: radial-gradient(ellipse at 50% 40%, #000 0%, transparent 70%);
+}
+.theme-mperf.app-bg {
+  background:
+    radial-gradient(900px 420px at 50% 115%, rgba(225, 20, 40, .22), transparent 60%),
+    radial-gradient(500px 600px at -6% 50%, rgba(0, 102, 177, .18), transparent 60%),
+    radial-gradient(500px 600px at 106% 50%, rgba(225, 20, 40, .16), transparent 60%),
+    linear-gradient(180deg, #0a0709 0%, #050405 100%);
+}
+.theme-classic.app-bg {
+  background:
+    radial-gradient(700px 500px at 50% 50%, rgba(255, 150, 60, .08), transparent 65%),
+    linear-gradient(180deg, #0b0c10 0%, #050507 100%);
+}
+
+/* ───────────── Superfícies ───────────── */
+.glass {
+  background: linear-gradient(180deg, rgba(255,255,255,.065), rgba(255,255,255,.018));
+  border: 1px solid rgba(255,255,255,.08);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.07), 0 12px 32px rgba(0,0,0,.38);
+  border-radius: 18px;
+}
+.glass-strong {
+  background: rgba(13, 16, 25, .78);
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
+  backdrop-filter: blur(18px) saturate(150%);
+  border: 1px solid rgba(255,255,255,.09);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.08), 0 18px 40px rgba(0,0,0,.5);
+}
+.glow-border {
+  border: 1px solid transparent;
+  background:
+    linear-gradient(180deg, #0d111b, #090c14) padding-box,
+    linear-gradient(135deg, rgb(var(--amb) / .65), rgba(255,255,255,.06) 42%, rgba(255,255,255,.04) 60%, rgb(var(--warm) / .45)) border-box;
+}
+.pill { border-radius: 999px; }
+.chip {
+  display: inline-flex; align-items: center; gap: .35rem; padding: .22rem .65rem; border-radius: 999px; font-size: 11px;
+  background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.08); color: #b9c4d8;
+}
+.text-grad { background: linear-gradient(180deg, #ffffff 30%, #9db4d8); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.text-grad-warm { background: linear-gradient(180deg, #ffffff 30%, #ffc29a); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.label { font-size: 10px; letter-spacing: .22em; text-transform: uppercase; color: #7d889e; }
+
+/* Linha de luz ambiente (como a iluminação do painel BMW) */
+.ambient-line { height: 2px; background: linear-gradient(90deg, transparent, rgb(var(--amb) / .9) 30%, rgb(var(--warm) / .9) 70%, transparent); box-shadow: 0 0 14px rgb(var(--amb) / .7); animation: ambient 7s ease-in-out infinite; }
+@keyframes ambient { 0%, 100% { opacity: .55; } 50% { opacity: 1; } }
+
+/* ───────────── Movimento ───────────── */
+.enter { animation: enter .38s cubic-bezier(.2, .8, .2, 1) both; }
+@keyframes enter { from { opacity: 0; transform: translateY(10px) scale(.985); } to { opacity: 1; transform: none; } }
+.stagger > * { animation: enter .45s cubic-bezier(.2, .8, .2, 1) both; }
+.stagger > *:nth-child(2) { animation-delay: .05s; } .stagger > *:nth-child(3) { animation-delay: .1s; }
+.stagger > *:nth-child(4) { animation-delay: .15s; } .stagger > *:nth-child(5) { animation-delay: .2s; } .stagger > *:nth-child(6) { animation-delay: .25s; }
+.draw { stroke-dasharray: 1200; stroke-dashoffset: 1200; animation: draw 1.6s cubic-bezier(.6, 0, .2, 1) forwards; }
+@keyframes draw { to { stroke-dashoffset: 0; } }
+.breath { animation: breath 2.4s ease-in-out infinite; }
+@keyframes breath { 0%, 100% { transform: scale(1); opacity: .6; } 50% { transform: scale(1.12); opacity: 1; } }
+.fade-in { animation: fadein 1.2s ease both; }
+@keyframes fadein { from { opacity: 0; } to { opacity: 1; } }
+
+/* Foco do botão rotativo (iDrive) */
+[data-knob]:focus { outline: none; }
+[data-knob]:focus-visible { outline: 2px solid rgb(var(--amb)); outline-offset: 3px; box-shadow: 0 0 22px rgb(var(--amb) / .55); }
+
+.clip-hex { clip-path: polygon(10% 0, 90% 0, 100% 50%, 90% 100%, 10% 100%, 0 50%); }
+
+.leaflet-container.leaflet-container { background: #0a0d15; font-family: inherit; border-radius: 22px; }
+/* OSM claro → escuro (fallback quando o CARTO escuro está bloqueado na rede) */
+.map-dark-filter .leaflet-tile-pane { filter: invert(1) hue-rotate(185deg) brightness(.82) contrast(.92) saturate(.55); }
+.leaflet-control-attribution { background: rgba(0,0,0,.45) !important; color: #556 !important; font-size: 9px !important; }
+.leaflet-control-attribution a { color: #778 !important; }
+
+/* ───────────── Palco do veículo: foto real + 3D ───────────── */
+.photo-stage { background: radial-gradient(ellipse 80% 70% at 50% 60%, #1a2232 0%, #0a0d14 70%); }
+.photo-layer { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; opacity: 0; transition: opacity .9s ease; }
+.photo-layer.photo-on { opacity: 1; }
+/* ajusta pela altura: o carro inteiro sempre aparece (as fotos são mais largas que altas) */
+.photo-frame { position: relative; height: 94%; max-width: 100%; }
+.photo-frame img { height: 100% !important; width: auto !important; max-width: 100%; object-fit: contain; }
+.photo-on .photo-frame { animation: kenburns 9s ease-out both; }
+@keyframes kenburns { from { transform: scale(1) translateX(1.5%); } to { transform: scale(1.06) translateX(-1.5%); } }
+.photo-frame img {
+  display: block; width: 100%; height: auto;
+  -webkit-mask-image: radial-gradient(ellipse 60% 66% at 50% 54%, #000 52%, transparent 100%);
+  mask-image: radial-gradient(ellipse 60% 66% at 50% 54%, #000 52%, transparent 100%);
+  -webkit-box-reflect: below -14px linear-gradient(transparent 72%, rgba(255, 255, 255, .16));
+}
+.light-glow { position: absolute; aspect-ratio: 2 / 1; transform: translate(-50%, -50%); border-radius: 50%; mix-blend-mode: screen; pointer-events: none; animation: glowpulse 2.4s ease-in-out infinite; }
+.light-head { background: radial-gradient(closest-side, rgba(255,255,255,.95), rgba(150,205,255,.7) 32%, rgba(60,140,255,.28) 62%, transparent 100%); }
+.light-tail { background: radial-gradient(closest-side, rgba(255,150,150,.95), rgba(255,30,45,.65) 40%, transparent 100%); }
+@keyframes glowpulse { 0%, 100% { opacity: .75; } 50% { opacity: 1; } }
+.spot { position: absolute; width: 8px; height: 8px; border-radius: 50%; transform: translate(-50%, -50%); background: rgba(255,255,255,.35); box-shadow: 0 0 0 3px rgba(255,255,255,.08); }
+.spot-open { width: 12px; height: 12px; background: #ff3b3b; animation: spotping 1.3s ease-out infinite; }
+@keyframes spotping { 0% { box-shadow: 0 0 0 0 rgba(255,59,59,.75); } 100% { box-shadow: 0 0 0 16px rgba(255,59,59,0); } }
+.spot-label { position: absolute; left: 10px; top: -22px; white-space: nowrap; font-size: 10px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: rgba(110, 0, 0, .88); border: 1px solid rgba(255, 90, 90, .55); color: #fff; }
+.pulse-red { animation: pulsered 1.4s ease-in-out infinite; }
+@keyframes pulsered { 0%, 100% { box-shadow: 0 0 0 0 rgba(255,59,59,0); } 50% { box-shadow: 0 0 14px 0 rgba(255,59,59,.45); } }
+
+.model-stage { perspective: 700px; overflow: hidden; border-radius: 18px; background: radial-gradient(ellipse 90% 80% at 50% 62%, rgb(var(--amb) / .14), #080b12 72%); cursor: grab; }
+.model-floor {
+  position: absolute; left: 50%; top: 58%; width: 120%; aspect-ratio: 1 / 1; border-radius: 50%; pointer-events: none;
+  transform: translate(-50%, -50%) rotateX(62deg);
+  background: repeating-radial-gradient(circle, rgba(255,255,255,.07) 0 1px, transparent 1px 22px), radial-gradient(circle, rgb(var(--amb) / .25), transparent 62%);
+  -webkit-mask-image: radial-gradient(circle, #000 35%, transparent 70%); mask-image: radial-gradient(circle, #000 35%, transparent 70%);
+}
+.model-car { position: absolute; left: 50%; top: 54%; height: 128%; aspect-ratio: 240 / 440; transform-style: preserve-3d; transform: translate(-50%, -50%) rotateX(58deg) rotateZ(-30deg); transition: transform .12s linear; }
+.model-spin { animation: spin3d 16s ease-in-out infinite alternate; }
+@keyframes spin3d { from { transform: translate(-50%, -50%) rotateX(58deg) rotateZ(-38deg); } to { transform: translate(-50%, -50%) rotateX(58deg) rotateZ(38deg); } }
+.model-layer { position: absolute; inset: 0; width: 100%; height: 100%; }
+.beam { position: absolute; top: -62%; width: 46%; height: 66%; pointer-events: none; mix-blend-mode: screen;
+  background: linear-gradient(to top, rgba(210, 235, 255, .6), rgba(140, 200, 255, .12) 70%, transparent);
+  -webkit-clip-path: polygon(38% 100%, 62% 100%, 100% 0, 0 0); clip-path: polygon(38% 100%, 62% 100%, 100% 0, 0 0);
+  animation: beam-on .6s ease-out both; }
+.beam-l { left: 2%; } .beam-r { right: 2%; }
+@keyframes beam-on { from { opacity: 0; } 30% { opacity: 1; } 45% { opacity: .5; } to { opacity: 1; } }
+.trunk-glow { position: absolute; bottom: -10%; left: 12%; width: 76%; height: 24%; border-radius: 50%; pointer-events: none; background: radial-gradient(closest-side, rgba(255, 50, 50, .6), transparent); animation: glowpulse 1.3s ease-in-out infinite; }
+
+/* ───────────── BMW 116i em 3D (camadas empilhadas) ───────────── */
+.c3-stage { perspective: 900px; perspective-origin: 50% 35%; overflow: hidden; border-radius: 18px; cursor: grab;
+  background: radial-gradient(ellipse 70% 85% at 50% 70%, rgb(var(--amb) / .16), transparent 70%), linear-gradient(180deg, #0b0f17, #06080d); }
+.c3-floor { position: absolute; left: 50%; top: 60%; width: 130%; aspect-ratio: 1 / 1; border-radius: 50%; pointer-events: none;
+  transform: translate(-50%, -50%) rotateX(66deg);
+  background: repeating-radial-gradient(circle, rgba(255,255,255,.07) 0 1px, transparent 1px 26px), radial-gradient(circle, rgb(var(--amb) / .28), transparent 60%);
+  -webkit-mask-image: radial-gradient(circle, #000 30%, transparent 68%); mask-image: radial-gradient(circle, #000 30%, transparent 68%); }
+.c3-car { position: absolute; left: 50%; top: 50%; aspect-ratio: 240 / 440; transform-style: preserve-3d;
+  transform: translate(-50%, -50%) rotateX(68deg) rotateZ(-60deg); transition: transform .1s linear; will-change: transform; }
+.c3-spin { animation: c3spin 18s ease-in-out infinite alternate; }
+@keyframes c3spin { from { transform: translate(-50%, -50%) rotateX(68deg) rotateZ(-82deg); } to { transform: translate(-50%, -50%) rotateX(68deg) rotateZ(-34deg); } }
+.c3-layer { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.c3-shadow { position: absolute; inset: 2% 4%; border-radius: 40%; background: radial-gradient(closest-side, rgba(0,0,0,.85), rgba(0,0,0,.35) 70%, transparent); }
+/* sem mix-blend-mode: dentro de preserve-3d ele achataria todas as camadas num plano só */
+.c3-beam { position: absolute; top: -70%; width: 50%; height: 74%; pointer-events: none;
+  background: linear-gradient(to top, rgba(215, 238, 255, .7), rgba(140, 200, 255, .14) 70%, transparent);
+  -webkit-clip-path: polygon(40% 100%, 60% 100%, 100% 0, 0 0); clip-path: polygon(40% 100%, 60% 100%, 100% 0, 0 0); animation: beam-on .7s ease-out both; }
+.c3-beam-l { left: 0; } .c3-beam-r { right: 0; }
+/* tampa traseira: dobradiça no teto, levanta girando em X */
+.c3-hatch { position: absolute; left: 27.5%; top: 76.4%; width: 45%; height: 16%; transform-origin: 50% 0; transform: translateZ(var(--hz, 30px)) rotateX(0deg);
+  animation: hatch-open .9s cubic-bezier(.2, .8, .2, 1) forwards; filter: drop-shadow(0 0 6px rgba(255, 60, 60, .7)); }
+@keyframes hatch-open { to { transform: translateZ(var(--hz, 30px)) rotateX(70deg); } }
+.c3-trunk-glow { position: absolute; bottom: -12%; left: 10%; width: 80%; height: 24%; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(closest-side, rgba(255, 50, 50, .65), transparent); animation: glowpulse 1.3s ease-in-out infinite; }
+
+/* ───────────── Tela de entrada: faróis BMW (welcome light) ───────────── */
+/* Palco 4:3 em "cover": preenche a tela sem distorcer e mantém as % alinhadas à imagem */
+.boot-stage {
+  position: absolute; left: 50%; top: 50%;
+  width: max(100vw, 133.334vh); height: max(75vw, 100vh);
+  transform: translate(-50%, -50%);
+  transition: transform .9s cubic-bezier(.6, 0, .3, 1), filter .9s ease, opacity .9s ease;
+}
+/* imagem inteira bem apagada: dá a "silhueta" enquanto as luzes ainda não acenderam */
+.boot-base { opacity: 0; animation: boot-base 1.2s ease .2s forwards, boot-base-full 1.4s ease 2.6s forwards; }
+@keyframes boot-base { to { opacity: .2; } }
+/* depois que tudo acendeu, a base vira a imagem original: as camadas mascaradas por cima ficam idênticas, sem emenda */
+@keyframes boot-base-full { from { opacity: .2; } to { opacity: 1; } }
+
+/* faróis: liga com flicker, como LED de angel eyes acordando */
+.boot-eye-l, .boot-eye-r { opacity: 0; animation: eyes-on 1.3s linear forwards, eyes-breathe 3.6s ease-in-out 2.4s infinite; }
+.boot-eye-l { animation-delay: .5s, 2.4s; }
+.boot-eye-r { animation-delay: .85s, 2.6s; }
+@keyframes eyes-on {
+  0% { opacity: 0; } 6% { opacity: .9; } 10% { opacity: .15; } 16% { opacity: 1; } 21% { opacity: .35; }
+  28% { opacity: 1; filter: brightness(1.8); } 45%, 100% { opacity: 1; filter: brightness(1); }
+}
+@keyframes eyes-breathe { 0%, 100% { filter: brightness(1); } 50% { filter: brightness(1.25) saturate(1.2); } }
+
+/* logo: surge depois dos faróis */
+.boot-logo { opacity: 0; animation: logo-on 1s ease 1.5s forwards; }
+@keyframes logo-on { 0% { opacity: 0; filter: brightness(2.5); } 100% { opacity: 1; filter: brightness(1); } }
+
+/* anel de luz girando em volta do logo */
+.boot-ring { position: absolute; width: 9.6%; transform: translate(-50%, -50%); opacity: 0; animation: ring-in .8s ease 1.9s forwards; filter: drop-shadow(0 0 6px #6fb6ff); }
+.boot-ring circle:last-child { transform-origin: 50% 50%; animation: ring-spin 2.8s linear infinite; }
+@keyframes ring-in { to { opacity: 1; } }
+@keyframes ring-spin { to { transform: rotate(360deg); } }
+
+/* bloom: cópia desfocada e somada (screen) que "respira" */
+.boot-bloom { opacity: 0; filter: blur(22px) brightness(1.7) saturate(1.4); mix-blend-mode: screen; animation: bloom 4s ease-in-out 1.6s infinite; }
+@keyframes bloom { 0%, 100% { opacity: .25; } 50% { opacity: .7; } }
+
+/* feixe de luz: color-dodge clareia só onde há luz (preto continua preto) */
+.boot-sweep {
+  position: absolute; inset: 40% -30% 36% -30%; mix-blend-mode: color-dodge; opacity: .9;
+  background: linear-gradient(100deg, transparent 40%, rgba(160, 210, 255, .0) 44%, rgba(200, 230, 255, .95) 50%, rgba(160, 210, 255, .0) 56%, transparent 60%);
+  transform: translateX(-60%); animation: sweep 4.5s cubic-bezier(.5, 0, .3, 1) 2.8s infinite;
+}
+@keyframes sweep { 0% { transform: translateX(-60%); } 55%, 100% { transform: translateX(60%); } }
+
+.boot-text { opacity: 0; animation: boot-text .9s ease forwards; }
+@keyframes boot-text { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+/* saída: flash dos faróis e "mergulho" para o cockpit */
+.boot-leaving .boot-stage { transform: translate(-50%, -50%) scale(1.35); filter: brightness(2.2); opacity: 0; }
+.boot-leaving .boot-text { transition: opacity .4s ease; opacity: 0 !important; }
+.boot-leaving { transition: background-color .9s ease; background-color: transparent !important; }

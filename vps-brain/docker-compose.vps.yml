@@ -1,0 +1,30 @@
+# Deploy numa VPS COMPARTILHADA (onde já rodam outros serviços: agentes, Ollama, gateways…).
+# - O cérebro usa a rede do host para alcançar o Ollama existente em 127.0.0.1:11434 (somente como cliente).
+# - Escuta APENAS em 127.0.0.1:${BRAIN_PORT}; o nginx do host publica o seu domínio (ex.: brain.seudominio.com) com HTTPS.
+# - Nenhuma porta pública nova. Nenhum container existente é alterado.
+name: f20-brain
+services:
+  brain:
+    build: .
+    env_file: .env
+    network_mode: host
+    # mesmo dono do cofre do Hermes, para os dois lerem e escreverem as notas um do outro
+    user: "${BRAIN_UID:-0}:${BRAIN_GID:-0}"
+    command: ["uvicorn", "app.main:app", "--host", "127.0.0.1", "--port", "${BRAIN_PORT:-8787}", "--proxy-headers"]
+    volumes:
+      - ./data:/app/data
+      - ${VAULT_HOST_PATH:-./vault}:/vault
+    restart: unless-stopped
+    mem_limit: 512m
+
+  # Opcional: Ollama próprio (só se não quiser usar o existente). Ative com: docker compose --profile own-ollama up -d
+  ollama-own:
+    profiles: ["own-ollama"]
+    image: ollama/ollama:latest
+    ports: ["127.0.0.1:11435:11434"]
+    volumes: [ollama:/root/.ollama]
+    restart: unless-stopped
+    mem_limit: 6g
+
+volumes:
+  ollama:

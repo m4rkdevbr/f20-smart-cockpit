@@ -1,0 +1,18 @@
+node_modules/
+dist/
+.venv/
+__pycache__/
+*.pyc
+.env
+vps-brain/data/
+vps-brain/vault/
+certs/
+*.pem
+
+# dados pessoais / locais
+.env.local
+*.local
+.claude/
+scripts/vps/site.env
+scripts/vps/COLAR_*.txt
+cockpit-ui/android/local.properties

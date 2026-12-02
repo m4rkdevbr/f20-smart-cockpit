@@ -1,0 +1,4 @@
+{$BRAIN_DOMAIN} {
+	encode gzip
+	reverse_proxy brain:8000
+}

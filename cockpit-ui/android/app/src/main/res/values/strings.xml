@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">F20 Cockpit</string>
+    <string name="title_activity_main">F20 Cockpit</string>
+    <string name="package_name">app.f20cockpit</string>
+    <string name="custom_url_scheme">app.f20cockpit</string>
+</resources>

@@ -1,0 +1,39 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  cockpit-ui:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: cockpit-ui
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+          cache-dependency-path: cockpit-ui/package-lock.json
+      - run: npm ci
+      - name: Typecheck and build (target Safari 15)
+        run: npm run build
+
+  vps-brain:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: vps-brain
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements.txt
+      - name: Model router tests
+        run: python test_router.py
+      - name: Agent delegation tests
+        run: python test_hermes.py

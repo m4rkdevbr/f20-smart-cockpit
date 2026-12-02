@@ -1,0 +1,28 @@
+# Sobe o cérebro na VPS com HTTPS automático (Caddy + Let's Encrypt).
+# O iPad abre a UI em HTTPS, então a VPS PRECISA ser HTTPS (senão o Safari bloqueia por "mixed content").
+#   cp .env.example .env && nano .env && docker compose up -d --build
+services:
+  brain:
+    build: .
+    env_file: .env
+    volumes:
+      - ./data:/app/data
+      - ${VAULT_HOST_PATH:-./vault}:/vault
+    restart: unless-stopped
+    # Se o Ollama roda no host da VPS, use LLM_BASE_URL=http://host.docker.internal:11434
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+  caddy:
+    image: caddy:2.8
+    ports: ["80:80", "443:443"]
+    environment:
+      BRAIN_DOMAIN: ${BRAIN_DOMAIN}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+    restart: unless-stopped
+    depends_on: [brain]
+
+volumes:
+  caddy_data:
